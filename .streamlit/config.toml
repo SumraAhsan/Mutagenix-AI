@@ -1,50 +1,50 @@
-# Mutagenix AI — Locked Dark-Navy Scientific Theme (v1.2.0)
+# Mutagenix AI — Dark Monochrome Editorial Theme (v1.2.0)
 [theme]
 base = "dark"
-primaryColor = "#2563EB"
-backgroundColor = "#060E1F"
-secondaryBackgroundColor = "#0E1D38"
-textColor = "#F1F5F9"
-linkColor = "#06B6D4"
-codeBackgroundColor = "#09152B"
-codeTextColor = "#67E8F9"
-borderColor = "#1E3A5F"
-blueColor = "#06B6D4"
-greenColor = "#10B981"
-redColor = "#F48FB1"
-orangeColor = "#F59E0B"
-violetColor = "#8B5CF6"
-grayColor = "#94A3B8"
+primaryColor = "#FFFFFF"
+backgroundColor = "#0B0D11"
+secondaryBackgroundColor = "#131720"
+textColor = "#F9FAFB"
+linkColor = "#E5E7EB"
+codeBackgroundColor = "#161B24"
+codeTextColor = "#F3F4F6"
+borderColor = "#242A36"
+blueColor = "#E5E7EB"
+greenColor = "#D1D5DB"
+redColor = "#9CA3AF"
+orangeColor = "#D1D5DB"
+violetColor = "#9CA3AF"
+grayColor = "#9CA3AF"
 font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
 codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
 baseFontSize = 14
-baseRadius = "12px"
-buttonRadius = "10px"
+baseRadius = "10px"
+buttonRadius = "8px"
 showWidgetBorder = true
 showSidebarBorder = true
-paddingTop = "0.75rem"
-paddingBottom = "2rem"
-metricValueFontSize = "1.75rem"
+paddingTop = "1rem"
+paddingBottom = "2.5rem"
+metricValueFontSize = "1.65rem"
 metricValueFontWeight = 700
-dataframeBorderColor = "#1E3A5F"
-dataframeHeaderBackgroundColor = "#0E1D38"
-dataframeHeaderTextColor = "#E2E8F0"
-chartCategoricalColors = ["#06B6D4", "#2563EB", "#8B5CF6", "#F48FB1", "#10B981", "#F59E0B", "#94A3B8"]
-chartSequentialColors = ["#060E1F", "#0D2042", "#133262", "#1A4585", "#2159AC", "#2563EB", "#197DE6", "#0E97DB", "#06B6D4", "#67E8F9"]
-chartDivergingColors = ["#F48FB1", "#D974B8", "#B45AC4", "#8B5CF6", "#5E5CE6", "#2563EB", "#1980D9", "#0E9BD6", "#06B6D4", "#67E8F9"]
+dataframeBorderColor = "#242A36"
+dataframeHeaderBackgroundColor = "#131720"
+dataframeHeaderTextColor = "#F3F4F6"
+chartCategoricalColors = ["#FFFFFF", "#D1D5DB", "#9CA3AF", "#6B7280", "#4B5563", "#E5E7EB", "#374151"]
+chartSequentialColors = ["#11141B", "#1F2430", "#2E3545", "#434C60", "#5D6880", "#7D88A1", "#A0AABF", "#C5CCD9", "#E4E8F0", "#FFFFFF"]
+chartDivergingColors = ["#4B5563", "#6B7280", "#9CA3AF", "#D1D5DB", "#F3F4F6", "#FFFFFF"]
 
 [theme.sidebar]
-backgroundColor = "#040A17"
-secondaryBackgroundColor = "#0E1D38"
-textColor = "#E2E8F0"
-borderColor = "#1A3254"
-primaryColor = "#2563EB"
-linkColor = "#67E8F9"
-codeBackgroundColor = "#0E1D38"
-codeTextColor = "#67E8F9"
-paddingTop = "0.5rem"
-paddingBottom = "1rem"
+backgroundColor = "#080A0E"
+secondaryBackgroundColor = "#131720"
+textColor = "#F3F4F6"
+borderColor = "#1E232E"
+primaryColor = "#FFFFFF"
+linkColor = "#E5E7EB"
+codeBackgroundColor = "#131720"
+codeTextColor = "#F3F4F6"
+paddingTop = "0.75rem"
+paddingBottom = "1.25rem"
 
 [server]
 headless = true

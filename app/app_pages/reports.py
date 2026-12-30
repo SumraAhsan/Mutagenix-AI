@@ -163,17 +163,24 @@ Includes:
             )
 
 with tab_docs:
-    st.subheader("How Mutagenix AI Scores Mutations")
+    st.subheader("How Mutagenix AI Works (3 Steps)")
     st.markdown(
         """
-Mutagenix AI implements **AminoGrapes Model 01** — a training-free mathematical scoring method that runs on a standard CPU without GPU training.
-
-It combines two signals for every mutation:
-1. **Evolutionary History:** How often the wild-type and mutant amino acids appear at that position across related viral sequences.
-2. **3D Core Burial:** Mutations inside the buried core of the protein ($B_i = 1 - \\text{RSA}_i$) receive higher weight than surface mutations.
+1. **Load a Viral Protein:** Select one of the 3 bundled ProteinGym v1.3 datasets (or upload your own CSV, sequence alignment, and 3D `.pdb` structure).
+2. **Score Every Mutation:** Combine **evolutionary history** (how common each amino acid is across related viruses) with **3D core burial** (mutations deep inside the protein core carry higher weight).
+3. **Rank, Inspect & Export:** Explore the 3D structure, compare mutations side by side, validate against lab data, and export CSV/PNG/PDF reports.
         """
     )
+
+    st.subheader("Scoring Formula")
     st.latex(r"S(m) = \sum_{i \in m} (1 - \mathrm{RSA}_i) \left[\ln f_i(a_i^{\mathrm{mut}}) - \ln f_i(a_i^{\mathrm{wt}})\right]")
+    st.markdown(
+        """
+- **$S(m)$**: Predicted fitness score (higher / near `0` = more tolerated; negative = more disruptive).
+- **$1 - \\mathrm{RSA}_i$**: **Core Burial (0–1)** — `1` means buried inside the protein core, `0` means on the surface.
+- **$f_i(a_{\\text{mut}})$ vs. $f_i(a_{\\text{wt}})$**: How often the mutant vs. original amino acid appears at position $i$ in related viral sequences.
+        """
+    )
 
     st.subheader("Credits & Citations")
     st.markdown(

@@ -34,11 +34,12 @@ with tab_seq:
         comp_df = compute_amino_acid_composition(seq)
 
         with st.grid(4, min_column_width=180, gap="medium"):
-            st.metric("Sequence Length", f"{len(seq)} aa", border=True, height="stretch")
+            st.metric("Sequence Length", f"{len(seq)} aa", help="Total number of amino acids in the wild-type protein.", border=True, height="stretch")
             st.metric(
                 "Mean Conservation",
                 f"{evo.conservation.mean():.3f}" if evo is not None else "No MSA",
                 "0 to 1 scale",
+                help="1.0 means a position rarely changes across related viruses; 0.0 means it varies freely.",
                 border=True,
                 height="stretch",
             )
@@ -49,8 +50,8 @@ with tab_seq:
                 b_disp = f"{struct_df['burial_weight'].mean():.3f}"
             else:
                 b_disp = "No PDB"
-            st.metric("Core Burial (0–1)", b_disp, "1 = buried core", border=True, height="stretch")
-            st.metric("Amino Acid Types", f"{(comp_df['Count'] > 0).sum()} / 20", border=True, height="stretch")
+            st.metric("Core Burial (0–1)", b_disp, "1 = buried core", help="How deeply tucked inside the 3D protein the residues are (1 = core, 0 = surface).", border=True, height="stretch")
+            st.metric("Amino Acid Types", f"{(comp_df['Count'] > 0).sum()} / 20", help="How many of the 20 standard amino acids appear in this protein.", border=True, height="stretch")
 
         st.space("small")
 
@@ -82,9 +83,9 @@ with tab_seq:
 
             with st.grid(4, min_column_width=160, gap="small"):
                 st.metric("Wild-Type Residue", f"{wt_aa}{pos}", AA_FULL_NAME.get(wt_aa, ""), border=True, height="stretch")
-                st.metric("Group & Hydropathy", AA_CLASS.get(wt_aa, ""), f"KD {KYTE_DOOLITTLE.get(wt_aa, 0):+.1f}", border=True, height="stretch")
-                st.metric("MSA Frequency", freq_disp, cons_disp, border=True, height="stretch")
-                st.metric("Core Burial", b_str, r_str, border=True, height="stretch")
+                st.metric("Chemical Group", AA_CLASS.get(wt_aa, ""), f"Hydropathy {KYTE_DOOLITTLE.get(wt_aa, 0):+.1f}", help="Positive hydropathy = water-fearing; negative = water-loving.", border=True, height="stretch")
+                st.metric("MSA Frequency", freq_disp, cons_disp, help="How often this amino acid appears at this position in related viruses.", border=True, height="stretch")
+                st.metric("Core Burial", b_str, r_str, help="1.0 = deep inside the 3D core; 0.0 = exposed on the outer surface.", border=True, height="stretch")
             st.caption(f"Residue mass: **{RESIDUE_MASS_DA.get(wt_aa, 0):.2f} Da**")
 
         if evo is not None:

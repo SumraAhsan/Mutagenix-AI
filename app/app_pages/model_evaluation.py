@@ -36,6 +36,7 @@ if ws is not None:
             "Accuracy (Spearman ρ)",
             fmt_metric(ev.get("spearman_rho"), 4),
             f"{ev.get('n_samples', 0):,} tested pairs",
+            help="Primary accuracy metric (0 to 1): measures whether mutations are ranked in the same order as lab tests.",
             border=True,
             height="stretch",
         )
@@ -43,13 +44,15 @@ if ws is not None:
             "Sequence-Only ρ",
             fmt_metric(ev.get("alignment_only_spearman"), 4),
             f"3D gain: {fmt_score(ev.get('burial_delta_spearman'), 4)}",
+            help="Baseline accuracy using sequence alignment alone, without 3D protein structure.",
             border=True,
             height="stretch",
         )
         st.metric(
             "Pearson Correlation",
             fmt_metric(ev.get("pearson_r"), 4),
-            f"MAE (z): {fmt_metric(ev.get('mae_z'), 3)}",
+            f"Normalized MAE: {fmt_metric(ev.get('mae_z'), 3)}",
+            help="Linear correlation between predicted scores and experimental lab values.",
             border=True,
             height="stretch",
         )
@@ -57,6 +60,7 @@ if ws is not None:
             "Score Range",
             f"{fmt_score(stats.get('min_score'), 2)} to {fmt_score(stats.get('max_score'), 2)}",
             f"Median: {fmt_score(stats.get('median_score'), 2)}",
+            help="Lowest to highest predicted fitness scores across this protein.",
             border=True,
             height="stretch",
         )

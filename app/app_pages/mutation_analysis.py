@@ -143,30 +143,34 @@ with tab_single:
             )
             with st.grid(2, min_column_width=165, gap="small"):
                 st.metric(
-                    "AminoGrapes S(m)" if model is not None else "Dataset score",
+                    "Predicted Score S(m)" if model is not None else "Dataset score",
                     fmt_score(pred_score),
-                    f"Alignment-only: {fmt_score(align_score)}" if align_score is not None else f"Mode: {ws['data_mode']}",
+                    f"Sequence-only: {fmt_score(align_score)}" if align_score is not None else f"Mode: {ws['data_mode']}",
+                    help="Higher (positive/near 0) = more tolerated; lower (negative) = more disruptive.",
                     border=True,
                     height="stretch",
                 )
                 st.metric(
-                    "Burial weight (1-RSA)",
+                    "Core Burial (0–1)",
                     fmt_metric(mean_burial, 3),
-                    f"Mean RSA: {fmt_metric(mean_rsa, 3)}" if mean_rsa is not None else "Requires PDB",
+                    f"Surface exposure: {fmt_metric(mean_rsa, 3)}" if mean_rsa is not None else "Requires PDB",
+                    help="1.0 = buried inside protein core (higher weight); 0.0 = on the outer surface.",
                     border=True,
                     height="stretch",
                 )
                 st.metric(
-                    "Assay rank",
+                    "Assay Rank",
                     f"#{rank_val:,}" if rank_val is not None else "Unlisted",
                     f"Top {100-pct_val:.1f}%" if pct_val is not None else "Custom input",
+                    help="Position of this mutation among all mutations in the dataset (1 = highest predicted tolerance).",
                     border=True,
                     height="stretch",
                 )
                 st.metric(
-                    "Experimental DMS",
+                    "Lab DMS Score",
                     fmt_metric(dms_val, 4) if dms_val is not None else "Not assayed",
-                    "Experimental column" if dms_val is not None else "In-silico only",
+                    "Real experiment" if dms_val is not None else "In-silico only",
+                    help="Actual experimental fitness measured in the laboratory (when available).",
                     border=True,
                     height="stretch",
                 )
@@ -213,7 +217,7 @@ with tab_single:
                     width="stretch",
                     alt="Interactive 3D C-alpha protein backbone with selected mutated position highlighted",
                 )
-                st.caption("Drag to rotate · scroll to zoom · pink marker highlights the mutated residue(s).")
+                st.caption("Drag to rotate · Scroll to zoom · Bright white marker = selected mutation site.")
             else:
                 st.info("Upload a `.pdb` or `.cif` structure to enable interactive 3D Cα backbone visualization.", title="3D structure not uploaded")
 

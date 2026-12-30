@@ -225,6 +225,7 @@ else:
             "Active Protein",
             meta.get("virus_short", "Dataset"),
             f"{meta['sequence_length']} amino acids",
+            help="The viral protein currently loaded for analysis.",
             border=True,
             height="stretch",
         )
@@ -232,6 +233,7 @@ else:
             "Mutations Scored",
             f"{stats['scored_mutations']:,}",
             f"{stats['valid_mutations']:,} valid",
+            help="Total single or multi-site mutations scored by the model.",
             border=True,
             height="stretch",
         )
@@ -239,6 +241,7 @@ else:
             "Accuracy (Spearman)",
             fmt_metric(ev.get("spearman_rho"), 4),
             f"{ev.get('n_samples', 0):,} tested pairs",
+            help="Rank correlation (0 to 1) comparing predicted order against real lab measurements.",
             border=True,
             height="stretch",
         )
@@ -246,6 +249,7 @@ else:
             "Sequences Used",
             f"{meta['msa_num_seqs_used']:,}",
             f"Effective depth: {meta['msa_neff']:.1f}",
+            help="Related viral sequences used to measure evolutionary conservation.",
             border=True,
             height="stretch",
         )
@@ -313,6 +317,7 @@ else:
             width="stretch",
             alt="Scatter plot of experimental versus predicted scores",
         )
+        st.caption("Points following the diagonal line show strong agreement with real lab tests.")
         st.page_link("app_pages/model_evaluation.py", label="Open Full Evaluation", icon=":material/arrow_forward:", width="stretch")
 
     with k2.card("3D Protein Structure", icon=":material/view_in_ar:", caption="Shaded by core burial"):
@@ -322,6 +327,7 @@ else:
                 width="stretch",
                 alt="3D protein backbone",
             )
+            st.caption("Brighter white residues sit inside the buried protein core; darker ones sit on the surface.")
         else:
             st.info("Upload a `.pdb` file to view the 3D structure.")
         st.page_link("app_pages/mutation_analysis.py", label="Inspect Mutations in 3D", icon=":material/open_in_new:", width="stretch")

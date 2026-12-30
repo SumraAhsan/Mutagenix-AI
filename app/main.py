@@ -1,4 +1,4 @@
-"""Mutagenix AI v1.2.0 — Responsive Streamlit Multipage Entrypoint.
+"""Mutagenix AI v1.2.0 — Clean Monochrome Streamlit Entrypoint.
 
 Owner & Developer: Sumra Ahsan
 Methodology: AminoGrapes Model 01 (DOI: 10.21203/rs.3.rs-11236060/v1)
@@ -33,65 +33,41 @@ pages = {
             "app_pages/home.py",
             title="Home",
             icon=":material/home:",
-            help="Overview of Mutagenix AI, active viral assay summary, and AminoGrapes workflow.",
+            help="Overview, 3D helix, top mutations, and live accuracy summary.",
         ),
         st.Page(
             "app_pages/dataset_explorer.py",
-            title="Dataset Explorer",
+            title="Datasets & Sequence",
             icon=":material/database:",
-            help="Inspect authentic ProteinGym v1.3 viral DMS dataset metadata, quality audit, and records.",
+            help="Browse viral datasets, inspect the reference sequence, and explore residue conservation.",
         ),
     ],
     "Analysis": [
         st.Page(
-            "app_pages/sequence_analysis.py",
-            title="Sequence Analysis",
-            icon=":material/genetics:",
-            help="Inspect wild-type sequence composition, residue lookup, and conservation/burial tracks.",
-        ),
-        st.Page(
             "app_pages/mutation_analysis.py",
             title="Mutation Analysis",
             icon=":material/science:",
-            help="Validate and score single or multi-site mutations with AminoGrapes, 3D backbone view, and site scan.",
+            help="Score single or multi-site mutations, inspect the 3D structure, and scan all 20 amino acids.",
         ),
         st.Page(
             "app_pages/mutation_rankings.py",
-            title="Mutation Rankings",
+            title="Rankings & Compare",
             icon=":material/leaderboard:",
-            help="Sort, filter, search, and export mutations ranked by predicted AminoGrapes fitness score.",
-        ),
-        st.Page(
-            "app_pages/mutation_comparison.py",
-            title="Mutation Comparison",
-            icon=":material/compare_arrows:",
-            help="Compare multiple selected mutations side by side across scores, ranks, and experimental values.",
+            help="Filter, rank, export, and compare mutations side by side.",
         ),
     ],
-    "Evaluation & Output": [
-        st.Page(
-            "app_pages/analytics.py",
-            title="Analytics",
-            icon=":material/analytics:",
-            help="Summary statistics, score distributions, ranking charts, and conservation/burial landscape.",
-        ),
+    "Results & Export": [
         st.Page(
             "app_pages/model_evaluation.py",
-            title="Model Evaluation",
+            title="Evaluation & Analytics",
             icon=":material/monitoring:",
-            help="Evaluate predictions against experimental DMS data with Spearman, Pearson, MAE, RMSE, and ablations.",
+            help="Compare predictions against lab data and inspect score distributions.",
         ),
         st.Page(
             "app_pages/reports.py",
-            title="Reports & Exports",
+            title="Reports & Docs",
             icon=":material/download:",
-            help="Export CSV tables, JSON metadata, high-resolution PNG figures, and PDF research summaries.",
-        ),
-        st.Page(
-            "app_pages/documentation.py",
-            title="Documentation",
-            icon=":material/menu_book:",
-            help="AminoGrapes mathematics, system architecture, citations, limitations, and ownership notice.",
+            help="Download CSV, JSON, PNG, and PDF reports, plus methodology and citations.",
         ),
     ],
 }

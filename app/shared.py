@@ -62,9 +62,7 @@ def render_footer() -> None:
     st.html(
         f"""
         <div class="mtx-footer">
-          <strong>{PROJECT_NAME} v{PROJECT_VERSION}</strong> &middot; {PROJECT_TAGLINE}
-          &middot; Owner &amp; Developer: <strong>{PROJECT_OWNER}</strong>
-          &middot; Methodology: AminoGrapes Model 01 (DOI: {METHOD_DOI})<br/>
+          <strong>{PROJECT_NAME} v{PROJECT_VERSION}</strong> &middot; {PROJECT_OWNER} &middot; AminoGrapes Model 01 (DOI: {METHOD_DOI})<br/>
           <span>{SCIENTIFIC_DISCLAIMER}</span>
         </div>
         """
@@ -344,34 +342,9 @@ def render_sidebar_controls() -> Optional[Dict[str, Any]]:
                     except Exception as exc:
                         st.error(f"Could not load uploaded files: {exc}", title="Upload error")
 
-        with st.expander("Model parameters", expanded=False):
-            theta = st.slider(
-                "Sequence weight cutoff (θ)",
-                min_value=0.05,
-                max_value=0.50,
-                value=float(state.get("theta", DEFAULT_THETA)),
-                step=0.05,
-                key="param_theta",
-            )
-            epsilon = st.select_slider(
-                "Pseudocount (ε)",
-                options=[0.001, 0.005, 0.01, 0.02, 0.05],
-                value=float(state.get("epsilon", DEFAULT_EPSILON)),
-                key="param_epsilon",
-            )
-            missing_strategy = st.selectbox(
-                "Missing PDB residue handling",
-                options=["nan", "unit"],
-                format_func=lambda x: "Strict (leave unscored)" if x == "nan" else "Fallback (B_i = 1.0)",
-                index=0 if state.get("missing_burial", "nan") == "nan" else 1,
-                key="param_missing_burial",
-            )
-            if (
-                theta != state.get("theta")
-                or epsilon != state.get("epsilon")
-                or missing_strategy != state.get("missing_burial")
-            ):
-                persist_ui_updates(theta=theta, epsilon=epsilon, missing_burial=missing_strategy)
+        theta = float(state.get("theta", DEFAULT_THETA))
+        epsilon = float(state.get("epsilon", DEFAULT_EPSILON))
+        missing_strategy = str(state.get("missing_burial", "nan"))
 
         workspace: Optional[Dict[str, Any]] = None
         if current_mode == "sample" and state.get("sample_assay_dir"):
@@ -430,8 +403,7 @@ def render_sidebar_controls() -> Optional[Dict[str, Any]]:
             f"""
             <div class="mtx-powered-box">
               <strong>Powered by AminoGrapes</strong><br/>
-              <span style="color:#94A3B8;">Model 01 &middot; Zero-Shot Viral Fitness</span><br/>
-              <span style="color:#CBD5E1;">Developed by <strong>{PROJECT_OWNER}</strong></span>
+              <span style="color:#9CA3AF;">Developed by <strong style="color:#F9FAFB;">{PROJECT_OWNER}</strong></span>
             </div>
             """
         )
@@ -441,31 +413,29 @@ def render_sidebar_controls() -> Optional[Dict[str, Any]]:
 def render_no_data_onboarding(page_purpose: str = "analysis") -> None:
     records = get_available_assay_records()
     st.info(
-        f"No dataset is currently loaded for **{page_purpose}**. "
-        "Select a bundled ProteinGym v1.3 sample assay below, or switch to **Load Dataset** in the sidebar to upload your own CSV, MSA, `.npy` weights, and PDB files.",
-        title="No dataset loaded",
+        f"Select one of the bundled viral datasets below to start **{page_purpose}**, "
+        "or switch to **Load Dataset** in the sidebar to upload your own files.",
+        title="Choose a dataset",
         icon=":material/database:",
     )
     if records:
-        with st.card("Quick start — Load authentic ProteinGym v1.3 sample data", icon=":material/play_circle:"):
-            with st.grid(min(3, len(records)), min_column_width=210, gap="small"):
-                for rec in records:
-                    with st.container(border=True):
-                        st.markdown(f"**{rec.get('virus_short', rec['dms_id'])}**")
-                        st.caption(
-                            f"`{rec['dms_id']}`  \n"
-                            f"{rec.get('reported_seq_len', '?')} aa · "
-                            f"{rec.get('reported_num_mutants', '?'):,} mutations"
-                        )
-                        if st.button(
-                            "Load sample",
-                            key=f"onboard_load_{rec['dms_id']}",
-                            type="primary",
-                            icon=":material/play_arrow:",
-                            width="stretch",
-                        ):
-                            activate_sample_assay(rec["_dir"])
-                            st.rerun()
+        with st.grid(min(3, len(records)), min_column_width=210, gap="medium"):
+            for rec in records:
+                with st.container(border=True):
+                    st.markdown(f"**{rec.get('virus_short', rec['dms_id'])}**")
+                    st.caption(
+                        f"{rec.get('reported_seq_len', '?')} aa · "
+                        f"{rec.get('reported_num_mutants', '?'):,} mutations"
+                    )
+                    if st.button(
+                        "Load sample",
+                        key=f"onboard_load_{rec['dms_id']}",
+                        type="primary",
+                        icon=":material/play_arrow:",
+                        width="stretch",
+                    ):
+                        activate_sample_assay(rec["_dir"])
+                        st.rerun()
 
 
 def require_workspace(page_purpose: str = "this module") -> Dict[str, Any]:

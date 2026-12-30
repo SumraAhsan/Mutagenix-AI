@@ -1,106 +1,189 @@
-"""Dataset Explorer page — inspect active dataset + full 31-assay ProteinGym v1.3 viral catalog."""
+"""Datasets & Sequence page — inspect active dataset, WT sequence, conservation, and 31-assay catalog."""
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import streamlit as st
 
 from app.shared import render_no_data_onboarding
 from src.data.custom_loader import load_viral_catalog
-from src.data.preprocessing import inspect_dms_dataframe
+from src.data.preprocessing import compute_amino_acid_composition, inspect_dms_dataframe
+from src.utils.config import AA_CLASS, AA_FULL_NAME, KYTE_DOOLITTLE, RESIDUE_MASS_DA
+from src.visualization.charts import aa_composition_chart, conservation_burial_track
 
 ws = st.session_state.get("_workspace")
 
-st.caption("Browse the official ProteinGym v1.3 31-assay viral catalog and audit the active dataset's metadata, sequence, missingness, and mutation records.")
+st.caption("Explore the active viral protein, inspect its reference sequence and conservation, or browse all 31 ProteinGym assays.")
 
-tab_active, tab_catalog = st.tabs([":material/fact_check: Active dataset audit", ":material/public: ProteinGym v1.3 Viral Catalog (31 assays)"])
+tab_seq, tab_audit, tab_catalog = st.tabs([
+    ":material/genetics: Sequence & Conservation",
+    ":material/fact_check: Dataset Audit & Records",
+    ":material/public: 31-Assay Catalog",
+])
+
+with tab_seq:
+    if ws is None:
+        render_no_data_onboarding("Sequence & Conservation")
+    else:
+        bundle = ws["bundle"]
+        evo = ws["evo"]
+        evo_df = ws["evo_df"]
+        model = ws["model"]
+        struct_df = ws["struct_df"]
+        seq = bundle.wt_sequence
+        comp_df = compute_amino_acid_composition(seq)
+
+        with st.grid(4, min_column_width=180, gap="medium"):
+            st.metric("Sequence Length", f"{len(seq)} aa", border=True, height="stretch")
+            st.metric(
+                "Mean Conservation",
+                f"{evo.conservation.mean():.3f}" if evo is not None else "No MSA",
+                "0 to 1 scale",
+                border=True,
+                height="stretch",
+            )
+            if model is not None:
+                valid_b = model.burial_weights[pd.notna(model.burial_weights)]
+                b_disp = f"{valid_b.mean():.3f}" if len(valid_b) else "N/A"
+            elif not struct_df.empty:
+                b_disp = f"{struct_df['burial_weight'].mean():.3f}"
+            else:
+                b_disp = "No PDB"
+            st.metric("Core Burial (0–1)", b_disp, "1 = buried core", border=True, height="stretch")
+            st.metric("Amino Acid Types", f"{(comp_df['Count'] > 0).sum()} / 20", border=True, height="stretch")
+
+        st.space("small")
+
+        with st.card("Inspect a Single Position", icon=":material/pin_drop:"):
+            pos = st.slider("Residue position", min_value=1, max_value=len(seq), value=min(15, len(seq)), key="seq_pos_lookup")
+            idx = pos - 1
+            wt_aa = seq[idx]
+
+            if evo is not None and not evo_df.empty:
+                row = evo_df.iloc[idx]
+                freq_disp = f"{row['wt_frequency']:.4f}"
+                cons_disp = f"Most common: {row['consensus_aa']}"
+            else:
+                freq_disp = "No MSA"
+                cons_disp = "Upload MSA"
+
+            if model is not None:
+                b_val = model.burial_weights[idx]
+                r_val = model.rsa_values[idx]
+                b_str = f"{b_val:.3f}" if pd.notna(b_val) else "Missing"
+                r_str = f"Exposed: {r_val:.2f}" if pd.notna(r_val) else "No PDB"
+            elif not struct_df.empty and pos in struct_df["position"].values:
+                srow = struct_df[struct_df["position"] == pos].iloc[0]
+                b_str = f"{srow['burial_weight']:.3f}"
+                r_str = f"Exposed: {srow['rsa']:.2f}"
+            else:
+                b_str = "No PDB"
+                r_str = "Upload PDB"
+
+            with st.grid(4, min_column_width=160, gap="small"):
+                st.metric("Wild-Type Residue", f"{wt_aa}{pos}", AA_FULL_NAME.get(wt_aa, ""), border=True, height="stretch")
+                st.metric("Group & Hydropathy", AA_CLASS.get(wt_aa, ""), f"KD {KYTE_DOOLITTLE.get(wt_aa, 0):+.1f}", border=True, height="stretch")
+                st.metric("MSA Frequency", freq_disp, cons_disp, border=True, height="stretch")
+                st.metric("Core Burial", b_str, r_str, border=True, height="stretch")
+            st.caption(f"Residue mass: **{RESIDUE_MASS_DA.get(wt_aa, 0):.2f} Da**")
+
+        if evo is not None:
+            burial_arr = model.burial_weights if model is not None else np.full(len(seq), np.nan, dtype=float)
+            st.plotly_chart(
+                conservation_burial_track(
+                    positions=evo_df["position"].to_numpy(),
+                    conservation=evo.conservation,
+                    burial_weights=burial_arr,
+                    highlight_pos=pos,
+                ),
+                width="stretch",
+                alt="Sequence conservation and structural burial across residue positions",
+            )
+
+        c1, c2 = st.columns([1.35, 1.15], gap="medium")
+        with c1.card("Amino-Acid Breakdown", icon=":material/bar_chart:"):
+            st.plotly_chart(aa_composition_chart(comp_df), width="stretch", alt="Bar chart of amino-acid counts")
+        with c2.card("Composition Table", icon=":material/table_chart:"):
+            st.dataframe(
+                comp_df,
+                hide_index=True,
+                height=330,
+                width="stretch",
+                column_config={
+                    "AA": st.column_config.TextColumn("AA", width="small"),
+                    "Name": st.column_config.TextColumn("Name", width="small"),
+                    "Class": st.column_config.TextColumn("Group", width="small"),
+                    "Count": st.column_config.NumberColumn("Count", width="small"),
+                    "Percentage": st.column_config.NumberColumn("Share %", format="%.1f%%", width="small"),
+                },
+                alt="Amino-acid composition table",
+            )
+
+with tab_audit:
+    if ws is None:
+        render_no_data_onboarding("Dataset Audit")
+    else:
+        bundle = ws["bundle"]
+        meta = ws["metadata"]
+        dms_raw = ws["dms_raw"]
+        audit = inspect_dms_dataframe(dms_raw, bundle.wt_sequence)
+
+        with st.grid(4, min_column_width=180, gap="medium"):
+            st.metric("Total Rows", f"{audit['total_rows']:,}", border=True, height="stretch")
+            st.metric("Single Mutations", f"{audit['single_mutants']:,}", border=True, height="stretch")
+            st.metric("Multi Mutations", f"{audit['multi_mutants']:,}", border=True, height="stretch")
+            st.metric("Lab DMS Scores", f"{audit['dms_score_available']:,}", f"{audit['dms_score_missing']:,} missing", border=True, height="stretch")
+
+        st.space("small")
+
+        left, right = st.columns([3, 2], gap="medium")
+        with left.card("Dataset Details", icon=":material/description:"):
+            info_rows = [
+                ("Dataset ID", meta.get("dms_id", "N/A")),
+                ("Protein", meta.get("protein_name", "N/A")),
+                ("Source", meta.get("source", "N/A")),
+                ("License", meta.get("license", "N/A")),
+                ("Alignment File", meta.get("msa_file", "N/A")),
+                ("3D Structure File", meta.get("structure_file", "N/A")),
+            ]
+            st.dataframe(pd.DataFrame(info_rows, columns=["Field", "Value"]), hide_index=True, width="stretch")
+
+        with right.card("Data Quality Check", icon=":material/fact_check:"):
+            miss_df = pd.DataFrame(
+                [{"Column": k, "Missing": v, "Present": audit["total_rows"] - v} for k, v in audit["missing_counts"].items()]
+            )
+            st.dataframe(miss_df, hide_index=True, width="stretch")
+            st.caption(f"Duplicate rows: **{audit['duplicate_mutations']}** · Valid syntax: **{audit['sample_valid']}/{audit['sample_checked']}**")
+
+        with st.card("Reference Sequence", icon=":material/genetics:", caption=f"{len(bundle.wt_sequence)} residues (1-based)"):
+            seq = bundle.wt_sequence
+            lines = []
+            for start in range(0, len(seq), 50):
+                chunk = seq[start : start + 50]
+                grouped = " ".join(chunk[i : i + 10] for i in range(0, len(chunk), 10))
+                lines.append(f"{start + 1:>4d}  {grouped}")
+            st.html(f'<div class="mtx-seq-box">{chr(10).join(lines)}</div>')
+
+        with st.card("Mutation Records", icon=":material/table_view:"):
+            search = st.text_input("Search mutation", placeholder="e.g., M1, K12, R52", key="ds_explorer_search")
+            preview = ws["ranked_df"].copy()
+            if search.strip():
+                preview = preview[preview["mutation"].astype(str).str.upper().str.contains(search.strip().upper(), na=False)]
+            display_cols = [c for c in ["mutation", "dms_score", "predicted_score", "alignment_only_score", "mean_burial"] if c in preview.columns]
+            st.caption(f"Showing {min(len(preview), 200):,} of {len(preview):,} records.")
+            st.dataframe(preview[display_cols].head(200), hide_index=True, width="stretch")
 
 with tab_catalog:
     catalog_df = load_viral_catalog()
     if catalog_df.empty:
         st.warning("`data/raw/DMS_substitutions.csv` not found.")
     else:
-        st.caption(
-            f"Showing all **{len(catalog_df)} viral DMS assays** from `DMS_substitutions.csv` (ProteinGym v1.3, MIT License). "
-            "AminoGrapes Model 01 is specifically validated on these viral assays."
-        )
-        cat_search = st.text_input("Filter viral catalog (DMS_id, UniProt_ID, author, title)", key="cat_search")
+        st.caption(f"All **{len(catalog_df)} viral assays** from ProteinGym v1.3. Three are bundled locally for instant offline use.")
+        cat_search = st.text_input("Filter catalog", placeholder="Search by virus, protein, or author...", key="cat_search")
         view_cat = catalog_df
         if cat_search.strip():
             q = cat_search.strip().lower()
             mask = view_cat.astype(str).apply(lambda col: col.str.lower().str.contains(q, na=False)).any(axis=1)
             view_cat = view_cat[mask]
-        show_cols = [c for c in ["DMS_id", "Local Status", "UniProt_ID", "seq_len", "DMS_total_number_mutants", "coarse_selection_type", "first_author", "year", "MSA_filename", "pdb_file"] if c in view_cat.columns]
-        st.dataframe(view_cat[show_cols], hide_index=True, width="stretch", height=420, alt="Official 31 viral assays in ProteinGym v1.3")
-
-with tab_active:
-    if ws is None:
-        render_no_data_onboarding("Dataset Explorer")
-        st.stop()
-
-    bundle = ws["bundle"]
-    meta = ws["metadata"]
-    dms_raw = ws["dms_raw"]
-    audit = inspect_dms_dataframe(dms_raw, bundle.wt_sequence)
-
-    with st.grid(4, min_column_width=180, gap="medium"):
-        st.metric("Total records", f"{audit['total_rows']:,}", border=True, height="stretch")
-        st.metric("Single mutants", f"{audit['single_mutants']:,}", border=True, height="stretch")
-        st.metric("Multi mutants", f"{audit['multi_mutants']:,}", border=True, height="stretch")
-        st.metric(
-            "Exp. DMS coverage",
-            f"{audit['dms_score_available']:,}",
-            f"{audit['dms_score_missing']:,} missing",
-            border=True,
-            height="stretch",
-        )
-
-    st.space("small")
-
-    left, right = st.columns([3, 2], gap="medium")
-    with left.card("Dataset metadata & provenance", icon=":material/description:"):
-        info_rows = [
-            ("Dataset / DMS ID", meta.get("dms_id", "N/A")),
-            ("Protein", meta.get("protein_name", "N/A")),
-            ("Data mode", ws.get("data_mode", "N/A")),
-            ("Source", meta.get("source", "N/A")),
-            ("License", meta.get("license", "N/A")),
-            ("MSA file", meta.get("msa_file", "N/A")),
-            ("Precomputed .npy weights", meta.get("external_weights_file", "Not used")),
-            ("Structure PDB", meta.get("structure_file", "N/A")),
-        ]
-        st.dataframe(
-            pd.DataFrame(info_rows, columns=["Field", "Value"]),
-            hide_index=True,
-            width="stretch",
-            alt="Dataset metadata and provenance table",
-        )
-
-    with right.card("Data quality & missing values", icon=":material/fact_check:"):
-        miss_df = pd.DataFrame(
-            [{"Column": k, "Missing": v, "Non-null": audit["total_rows"] - v} for k, v in audit["missing_counts"].items()]
-        )
-        st.dataframe(miss_df, hide_index=True, width="stretch", alt="Column-level missing value audit")
-        st.caption(
-            f"Duplicate mutation rows: **{audit['duplicate_mutations']}** · "
-            f"Checked valid syntax sample: **{audit['sample_valid']}/{audit['sample_checked']}**"
-        )
-
-    with st.card("Wild-type reference sequence", icon=":material/genetics:", caption=f"{len(bundle.wt_sequence)} residues (1-based numbering)"):
-        seq = bundle.wt_sequence
-        lines = []
-        for start in range(0, len(seq), 50):
-            chunk = seq[start : start + 50]
-            grouped = " ".join(chunk[i : i + 10] for i in range(0, len(chunk), 10))
-            lines.append(f"{start + 1:>4d}  {grouped}")
-        st.html(f'<div class="mtx-seq-box">{chr(10).join(lines)}</div>')
-
-    st.space("small")
-
-    with st.card("Mutation record explorer (experimental vs. predicted kept separate)", icon=":material/table_view:"):
-        search = st.text_input("Filter by mutation identifier", placeholder="e.g., M1, K12, R52", key="ds_explorer_search")
-        preview = ws["ranked_df"].copy()
-        if search.strip():
-            preview = preview[preview["mutation"].astype(str).str.upper().str.contains(search.strip().upper(), na=False)]
-        display_cols = [c for c in ["mutation", "dms_score", "predicted_score", "alignment_only_score", "mean_burial", "dms_score_bin"] if c in preview.columns]
-        st.caption(f"Showing {min(len(preview), 200):,} of {len(preview):,} records (`dms_score` = experimental, `predicted_score` = AminoGrapes).")
-        st.dataframe(preview[display_cols].head(200), hide_index=True, width="stretch", alt="Filtered mutation records")
+        show_cols = [c for c in ["DMS_id", "Local Status", "UniProt_ID", "seq_len", "DMS_total_number_mutants", "first_author", "year"] if c in view_cat.columns]
+        st.dataframe(view_cat[show_cols], hide_index=True, width="stretch", height=440)

@@ -22,7 +22,7 @@ struct_df = ws["struct_df"]
 wt_seq = bundle.wt_sequence
 score_col = ws.get("primary_score_col", "predicted_score")
 
-st.caption("Validate and score single or multi-site substitutions, inspect 3D residue burial, and run site-saturation scans.")
+st.caption("Score single or multi-site mutations, inspect the 3D protein structure, and check all 20 amino-acid substitutions at any site.")
 
 if model is None:
     st.warning(
@@ -31,10 +31,10 @@ if model is None:
         title="Partial resource mode",
     )
 
-tab_single, tab_batch = st.tabs([":material/biotech: Single / multi-mutant scorer", ":material/playlist_add_check: Batch validation & scoring"])
+tab_single, tab_batch = st.tabs([":material/biotech: Single / Multi-Site Scorer", ":material/playlist_add_check: Batch Scorer"])
 
 with tab_single:
-    with st.card("In-silico mutation builder", icon=":material/tune:", caption="Pick a position and amino-acid pill, or type any mutation code (e.g., M1G or A12G:K45R)"):
+    with st.card("Build or Type a Mutation", icon=":material/tune:", caption="Pick a position and amino acid, or type a code like S1A or A12G:K45R"):
         c_pos, c_txt = st.columns([1, 2], vertical_alignment="bottom")
         default_pos = int(st.session_state.get("_persisted_state", {}).get("last_pos") or min(12, len(wt_seq)))
         default_pos = max(1, min(len(wt_seq), default_pos))
@@ -230,7 +230,7 @@ with tab_single:
                 f"<td><code>{r['Delta']}</code></td>"
                 f"<td>{tag_html(r['Tag'], v)}</td></tr>"
             )
-        with st.card("Wild type vs. variant physicochemical analysis", icon=":material/compare:"):
+        with st.card("Physical & Chemical Changes", icon=":material/compare:"):
             st.html(
                 f"""
                 <div class="mtx-table-wrap">
@@ -244,20 +244,20 @@ with tab_single:
 
         if model is not None:
             c_dist, c_sat = st.columns(2, gap="medium")
-            with c_dist.card("Position in assay score distribution", icon=":material/ssid_chart:"):
+            with c_dist.card("Where This Mutation Falls", icon=":material/ssid_chart:"):
                 st.plotly_chart(
                     fitness_distribution_plot(
                         ranked_df,
                         highlight_mutation=norm_mut,
                         highlight_score=pred_score,
                         score_col=score_col,
-                        title="Assay Fitness Distribution & Selected Variant",
+                        title="Score Distribution",
                         height=330,
                     ),
                     width="stretch",
                     alt="Histogram showing where the selected mutation falls relative to wild type",
                 )
-            with c_sat.card("Site saturation scan", icon=":material/grid_view:"):
+            with c_sat.card("All 20 Amino-Acid Substitutions", icon=":material/grid_view:"):
                 sat_df = model.site_saturation_scores(first["position"])
                 st.plotly_chart(
                     site_saturation_bar_chart(sat_df, first["position"], first["wt_aa"], height=330),

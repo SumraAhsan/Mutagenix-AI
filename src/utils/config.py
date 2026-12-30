@@ -33,19 +33,19 @@ BENCHMARK_SOURCE = "ProteinGym v1.3"
 BENCHMARK_LICENSE = "MIT"
 
 COLORS: Dict[str, str] = {
-    "deep_navy": "#060E1F",
-    "midnight_blue": "#0E1D38",
-    "electric_blue": "#2563EB",
-    "cyan": "#06B6D4",
-    "violet": "#8B5CF6",
-    "flamingo_pink": "#F48FB1",
+    "deep_navy": "#0B0D11",
+    "midnight_blue": "#131720",
+    "electric_blue": "#D1D5DB",
+    "cyan": "#FFFFFF",
+    "violet": "#9CA3AF",
+    "flamingo_pink": "#E5E7EB",
     "white": "#FFFFFF",
-    "light_bg": "#F4F7FB",
-    "slate_muted": "#94A3B8",
-    "slate_border": "#1E3A5F",
-    "emerald": "#10B981",
-    "amber": "#F59E0B",
-    "rose": "#F43F5E",
+    "light_bg": "#F9FAFB",
+    "slate_muted": "#9CA3AF",
+    "slate_border": "#242A36",
+    "emerald": "#E5E7EB",
+    "amber": "#D1D5DB",
+    "rose": "#6B7280",
 }
 
 STANDARD_AA: str = "ACDEFGHIKLMNPQRSTVWY"

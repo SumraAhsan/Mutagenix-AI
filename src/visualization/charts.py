@@ -14,10 +14,10 @@ from scipy import stats
 
 from src.utils.config import COLORS
 
-PLOT_BG = "rgba(14, 29, 56, 0.52)"
+PLOT_BG = "rgba(19, 23, 32, 0.72)"
 PAPER_BG = "rgba(0, 0, 0, 0)"
-GRID_COLOR = "rgba(148, 163, 184, 0.12)"
-FONT_COLOR = "#E2E8F0"
+GRID_COLOR = "rgba(255, 255, 255, 0.08)"
+FONT_COLOR = "#E5E7EB"
 
 
 def _apply_theme(fig: go.Figure, height: int = 380, title: str = "") -> go.Figure:
@@ -34,15 +34,15 @@ def _apply_theme(fig: go.Figure, height: int = 380, title: str = "") -> go.Figur
         height=height,
         margin=dict(l=46, r=18, t=42 if title else 18, b=44),
         legend=dict(
-            bgcolor="rgba(6, 14, 31, 0.72)",
+            bgcolor="rgba(11, 13, 17, 0.85)",
             bordercolor=COLORS["slate_border"],
             borderwidth=1,
             font=dict(size=11, color=FONT_COLOR),
         ),
         hoverlabel=dict(
-            bgcolor=COLORS["deep_navy"],
-            bordercolor=COLORS["cyan"],
-            font=dict(color=COLORS["white"], size=12),
+            bgcolor="#131720",
+            bordercolor="#FFFFFF",
+            font=dict(color="#FFFFFF", size=12),
         ),
     )
     fig.update_xaxes(gridcolor=GRID_COLOR, zerolinecolor="rgba(148,163,184,0.28)", linecolor=COLORS["slate_border"])
@@ -73,8 +73,8 @@ def fitness_distribution_plot(
             name="Scored mutations",
             marker=dict(
                 color=centers,
-                colorscale=[[0.0, COLORS["electric_blue"]], [0.5, COLORS["cyan"]], [1.0, COLORS["violet"]]],
-                line=dict(color="rgba(255,255,255,0.12)", width=0.6),
+                colorscale=[[0.0, "#4B5563"], [0.5, "#9CA3AF"], [1.0, "#FFFFFF"]],
+                line=dict(color="rgba(255,255,255,0.16)", width=0.6),
             ),
             hovertemplate="Score: %{x:.3f}<br>Count: %{y}<extra></extra>",
         )
@@ -133,7 +133,7 @@ def ranking_bar_chart(
             orientation="h",
             marker=dict(
                 color=sub["predicted_score"],
-                colorscale=[[0.0, COLORS["flamingo_pink"]], [0.5, COLORS["electric_blue"]], [1.0, COLORS["cyan"]]],
+                colorscale=[[0.0, "#4B5563"], [0.5, "#9CA3AF"], [1.0, "#FFFFFF"]],
                 line=dict(color="rgba(255,255,255,0.18)", width=0.6),
             ),
             text=[f"{v:+.3f}" for v in sub["predicted_score"]],
@@ -174,7 +174,7 @@ def exp_vs_pred_scatter(
                 size=6,
                 opacity=0.75,
                 color=color_vals,
-                colorscale=[[0.0, COLORS["flamingo_pink"]], [0.5, COLORS["electric_blue"]], [1.0, COLORS["cyan"]]],
+                colorscale=[[0.0, "#4B5563"], [0.5, "#9CA3AF"], [1.0, "#FFFFFF"]],
                 cmin=0.0,
                 cmax=1.0,
                 colorbar=dict(
@@ -205,12 +205,13 @@ def exp_vs_pred_scatter(
                 y=m * xs + b,
                 mode="lines",
                 name="Trend",
-                line=dict(color=COLORS["flamingo_pink"], width=2.2),
+                line=dict(color="#FFFFFF", width=2.0),
                 hoverinfo="skip",
             )
         )
 
     subtitle = f"{title}  (ρ = {spearman_rho:.4f})" if spearman_rho is not None else title
+    fig.update_layout(showlegend=False)
     fig.update_xaxes(title_text="Experimental DMS Score")
     fig.update_yaxes(title_text="Predicted AminoGrapes Score")
     return _apply_theme(fig, height=height, title=subtitle)
@@ -226,7 +227,7 @@ def comparison_bar_chart(comp_df: pd.DataFrame, height: int = 360) -> go.Figure:
             name="AminoGrapes (Structure-Weighted)",
             x=comp_df["mutation"],
             y=comp_df["predicted_score"],
-            marker=dict(color=COLORS["cyan"]),
+            marker=dict(color="#FFFFFF"),
             hovertemplate="<b>%{x}</b><br>AminoGrapes: %{y:+.4f}<extra></extra>",
         )
     )
@@ -236,7 +237,7 @@ def comparison_bar_chart(comp_df: pd.DataFrame, height: int = 360) -> go.Figure:
                 name="Alignment-Only (B = 1.0)",
                 x=comp_df["mutation"],
                 y=comp_df["alignment_only_score"],
-                marker=dict(color=COLORS["violet"]),
+                marker=dict(color="#6B7280"),
                 hovertemplate="<b>%{x}</b><br>Alignment-Only: %{y:+.4f}<extra></extra>",
             )
         )
@@ -249,12 +250,12 @@ def comparison_bar_chart(comp_df: pd.DataFrame, height: int = 360) -> go.Figure:
 
 def aa_composition_chart(comp_df: pd.DataFrame, height: int = 330) -> go.Figure:
     class_colors: Dict[str, str] = {
-        "Hydrophobic": COLORS["electric_blue"],
-        "Aromatic": COLORS["violet"],
-        "Polar": COLORS["cyan"],
-        "Positive": COLORS["emerald"],
-        "Negative": COLORS["flamingo_pink"],
-        "Special": COLORS["amber"],
+        "Hydrophobic": "#FFFFFF",
+        "Aromatic": "#D1D5DB",
+        "Polar": "#9CA3AF",
+        "Positive": "#6B7280",
+        "Negative": "#4B5563",
+        "Special": "#E5E7EB",
     }
     colors = [class_colors.get(c, COLORS["cyan"]) for c in comp_df["Class"]]
     fig = go.Figure(
@@ -289,7 +290,7 @@ def conservation_burial_track(
             y=conservation,
             mode="lines",
             name="Conservation (1 - H/Hmax)",
-            line=dict(color=COLORS["cyan"], width=1.7),
+            line=dict(color="#FFFFFF", width=1.8),
             hovertemplate="Pos %{x}<br>Conservation: %{y:.3f}<extra></extra>",
         )
     )
@@ -299,18 +300,20 @@ def conservation_burial_track(
             y=burial_weights,
             mode="lines",
             name="Burial Weight (1 - RSA)",
-            line=dict(color=COLORS["flamingo_pink"], width=1.5),
+            line=dict(color="#9CA3AF", width=1.5, dash="dot"),
             hovertemplate="Pos %{x}<br>Burial (1-RSA): %{y:.3f}<extra></extra>",
         )
     )
     if highlight_pos is not None:
         fig.add_vline(
             x=highlight_pos,
-            line_color=COLORS["white"],
+            line_color="#FFFFFF",
             line_dash="dash",
             line_width=1.4,
             annotation_text=f"Pos {highlight_pos}",
-            annotation_font=dict(color=COLORS["white"], size=10),
+            annotation_position="top right",
+            annotation_yshift=10,
+            annotation_font=dict(color="#FFFFFF", size=11),
         )
     fig.update_xaxes(title_text="Residue Position (1-based)")
     fig.update_yaxes(title_text="Normalized Score [0, 1]", range=[-0.04, 1.06])
@@ -329,7 +332,7 @@ def protein_3d_backbone_plot(
         return _apply_theme(fig, height=height, title="No 3D coordinates available")
 
     metric = struct_df[color_by] if color_by in struct_df.columns else struct_df["burial_weight"]
-    cscale = [[0.0, COLORS["violet"]], [0.5, COLORS["electric_blue"]], [1.0, COLORS["cyan"]]]
+    cscale = [[0.0, "#374151"], [0.5, "#9CA3AF"], [1.0, "#FFFFFF"]]
     cbar_label = "Burial (1-RSA)" if color_by == "burial_weight" else "pLDDT"
     cmin, cmax = (0.0, 1.0) if color_by == "burial_weight" else (0.0, 100.0)
 
@@ -348,10 +351,11 @@ def protein_3d_backbone_plot(
                 cmin=cmin,
                 cmax=cmax,
                 colorbar=dict(
-                    title=dict(text=cbar_label, font=dict(size=10, color=FONT_COLOR)),
+                    title=dict(text=f"{cbar_label}<br>&nbsp;", font=dict(size=10, color=FONT_COLOR)),
                     tickfont=dict(size=9, color=FONT_COLOR),
                     thickness=10,
-                    len=0.65,
+                    len=0.55,
+                    y=0.46,
                 ),
             ),
             text=[
@@ -377,7 +381,7 @@ def protein_3d_backbone_plot(
                     z=hl["ca_z"],
                     mode="markers",
                     name="Site Aura",
-                    marker=dict(size=18, color=COLORS["flamingo_pink"], opacity=0.28),
+                    marker=dict(size=18, color="#FFFFFF", opacity=0.22),
                     hoverinfo="skip",
                 )
             )
@@ -388,7 +392,7 @@ def protein_3d_backbone_plot(
                     z=hl["ca_z"],
                     mode="markers+text",
                     name="Selected Site",
-                    marker=dict(size=9.5, color=COLORS["flamingo_pink"], line=dict(color=COLORS["white"], width=2.2)),
+                    marker=dict(size=9.5, color="#FFFFFF", line=dict(color="#0B0D11", width=2.2)),
                     text=[f"{aa}{int(p)}" for aa, p in zip(hl["pdb_aa"], hl["position"])],
                     textposition="top center",
                     textfont=dict(color=COLORS["white"], size=11),
@@ -398,12 +402,12 @@ def protein_3d_backbone_plot(
 
     fig.update_layout(
         title=dict(text=title, font=dict(size=13, color=COLORS["white"]), x=0.02),
-        paper_bgcolor="rgba(6, 14, 31, 0.85)",
+        paper_bgcolor="rgba(11, 13, 17, 0.9)",
         margin=dict(l=0, r=0, t=34, b=0),
         height=height,
         showlegend=False,
         scene=dict(
-            bgcolor="rgba(6, 14, 31, 0.95)",
+            bgcolor="rgba(11, 13, 17, 0.98)",
             xaxis=dict(visible=False, showbackground=False),
             yaxis=dict(visible=False, showbackground=False),
             zaxis=dict(visible=False, showbackground=False),
@@ -416,7 +420,7 @@ def protein_3d_backbone_plot(
 def site_saturation_bar_chart(sat_df: pd.DataFrame, position: int, wt_aa: str, height: int = 330) -> go.Figure:
     sorted_df = sat_df.sort_values("predicted_score", ascending=False)
     colors = [
-        COLORS["white"] if is_wt else (COLORS["cyan"] if (pd.notna(s) and s >= 0) else COLORS["flamingo_pink"])
+        "#FFFFFF" if is_wt else ("#D1D5DB" if (pd.notna(s) and s >= 0) else "#4B5563")
         for is_wt, s in zip(sorted_df["is_wt"], sorted_df["predicted_score"])
     ]
     fig = go.Figure(
@@ -445,7 +449,7 @@ def benchmark_comparison_chart(
             name="Published (31 viral assays)",
             marker=dict(
                 color=[
-                    COLORS["cyan"] if "AminoGrapes Model 01" in m else COLORS["electric_blue"]
+                    "#FFFFFF" if "AminoGrapes Model 01" in m else "#4B5563"
                     for m in df["Method"]
                 ]
             ),
@@ -458,12 +462,12 @@ def benchmark_comparison_chart(
     if current_rho is not None and np.isfinite(current_rho):
         fig.add_vline(
             x=float(current_rho),
-            line_color=COLORS["flamingo_pink"],
+            line_color="#FFFFFF",
             line_dash="dash",
-            line_width=2.2,
-            annotation_text=f"This assay ({assay_label}): {current_rho:.3f}",
+            line_width=2.0,
+            annotation_text=f"This dataset ({assay_label}): {current_rho:.3f}",
             annotation_position="top",
-            annotation_font=dict(color=COLORS["flamingo_pink"], size=10),
+            annotation_font=dict(color="#FFFFFF", size=10),
         )
     fig.update_xaxes(title_text="Spearman Rank Correlation (ρ)", range=[0, 0.72])
     fig.update_yaxes(title_text="")

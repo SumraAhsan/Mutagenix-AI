@@ -56,6 +56,16 @@ with tab_seq:
         st.space("small")
 
         with st.card("Inspect a Single Position", icon=":material/pin_drop:"):
+            if evo is not None and not evo_df.empty:
+                j1, j2, _ = st.columns([1.2, 1.2, 2.6], gap="small")
+                most_cons_pos = int(evo_df.loc[evo_df["conservation"].idxmax(), "position"])
+                most_var_pos = int(evo_df.loc[evo_df["conservation"].idxmin(), "position"])
+                if j1.button(f"Most Conserved (Pos {most_cons_pos})", key="seq_jump_cons", width="stretch", icon=":material/lock:"):
+                    st.session_state["seq_pos_lookup"] = most_cons_pos
+                    st.rerun()
+                if j2.button(f"Most Variable (Pos {most_var_pos})", key="seq_jump_var", width="stretch", icon=":material/shuffle:"):
+                    st.session_state["seq_pos_lookup"] = most_var_pos
+                    st.rerun()
             pos = st.slider("Residue position", min_value=1, max_value=len(seq), value=min(15, len(seq)), key="seq_pos_lookup")
             idx = pos - 1
             wt_aa = seq[idx]

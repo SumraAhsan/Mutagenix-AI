@@ -67,6 +67,21 @@ if ws is not None:
 
     st.space("small")
 
+    delta_b = ev.get("burial_delta_spearman")
+    rho_val = ev.get("spearman_rho")
+    if rho_val is not None and delta_b is not None:
+        direction = "improved" if delta_b >= 0 else "shifted"
+        st.info(
+            f"**Summary:** Predictions match lab rankings with Spearman **ρ = {rho_val:.4f}**. "
+            f"Adding 3D core burial {direction} accuracy by **{delta_b:+.4f}** compared to sequence alignment alone.",
+            icon=":material/insights:",
+        )
+    elif rho_val is not None:
+        st.info(
+            f"**Summary:** Predictions match lab rankings with Spearman **ρ = {rho_val:.4f}** across {ev.get('n_samples', 0):,} tested mutations.",
+            icon=":material/insights:",
+        )
+
     plot_df = ranked_df.copy()
     if score_col != "predicted_score":
         plot_df["predicted_score"] = plot_df[score_col]

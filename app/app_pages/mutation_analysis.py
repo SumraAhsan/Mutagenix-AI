@@ -34,6 +34,36 @@ if model is None:
 tab_single, tab_batch = st.tabs([":material/biotech: Single / Multi-Site Scorer", ":material/playlist_add_check: Batch Scorer"])
 
 with tab_single:
+    # 1-click demo presets computed live from the active dataset
+    scored_only = ranked_df[pd.to_numeric(ranked_df[score_col], errors="coerce").notna()]
+    if not scored_only.empty:
+        best_row = scored_only.sort_values(score_col, ascending=False).iloc[0]
+        worst_row = scored_only.sort_values(score_col, ascending=True).iloc[0]
+        buried_rows = scored_only[pd.to_numeric(scored_only.get("mean_burial"), errors="coerce").notna()]
+        core_row = (
+            buried_rows.sort_values("mean_burial", ascending=False).iloc[0]
+            if not buried_rows.empty
+            else best_row
+        )
+        p1, p2, p3, _ = st.columns([1.1, 1.1, 1.1, 1.7], gap="small")
+        presets = [
+            (p1, f"Best Tolerated ({best_row['mutation']})", best_row, "preset_best"),
+            (p2, f"Most Disruptive ({worst_row['mutation']})", worst_row, "preset_worst"),
+            (p3, f"Deep Core ({core_row['mutation']})", core_row, "preset_core"),
+        ]
+        for col_btn, lbl, prow, pkey in presets:
+            if col_btn.button(lbl, key=pkey, width="stretch", icon=":material/bolt:"):
+                p_pos = int(prow["position"]) if pd.notna(prow.get("position")) else 1
+                p_mut = str(prow["mutation"])
+                p_aa = str(prow["mut_aa"]) if pd.notna(prow.get("mut_aa")) else p_mut[-1]
+                st.session_state["ma_pos"] = max(1, min(len(wt_seq), p_pos))
+                st.session_state[f"ma_aa_pill_{st.session_state['ma_pos']}"] = p_aa
+                st.session_state["ma_custom_input"] = p_mut
+                st.session_state["_ma_last_built"] = p_mut
+                st.session_state["_ma_user_edited_pos"] = st.session_state["ma_pos"]
+                st.session_state["_ma_user_edited_aa"] = p_aa
+                st.rerun()
+
     with st.card("Build or Type a Mutation", icon=":material/tune:", caption="Pick a position and amino acid, or type a code like S1A or A12G:K45R"):
         c_pos, c_txt = st.columns([1, 2], vertical_alignment="bottom")
         default_pos = int(st.session_state.get("_persisted_state", {}).get("last_pos") or min(12, len(wt_seq)))

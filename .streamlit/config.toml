@@ -1,7 +1,7 @@
 # Mutagenix AI — Dark Monochrome Editorial Theme (v1.2.0)
 [theme]
 base = "dark"
-primaryColor = "#FFFFFF"
+primaryColor = "#27272A"
 backgroundColor = "#0B0D11"
 secondaryBackgroundColor = "#131720"
 textColor = "#F9FAFB"
@@ -39,7 +39,7 @@ backgroundColor = "#080A0E"
 secondaryBackgroundColor = "#131720"
 textColor = "#F3F4F6"
 borderColor = "#1E232E"
-primaryColor = "#FFFFFF"
+primaryColor = "#27272A"
 linkColor = "#E5E7EB"
 codeBackgroundColor = "#131720"
 codeTextColor = "#F3F4F6"

@@ -1,0 +1,20 @@
+{
+  "dms_id": "TAT_HV1BR_Fernandes_2016",
+  "protein_name": "HIV-1 Tat Transactivator (BRU strain)",
+  "virus_short": "HIV-1 Tat",
+  "uniprot_id": "TAT_HV1BR",
+  "source": "ProteinGym v1.3 (OATML-Markslab)",
+  "source_url": "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/",
+  "license": "MIT (ProteinGym benchmark)",
+  "primary_author": "Fernandes",
+  "year": "2016",
+  "title": "Functional Segregation of Overlapping Genes in HIV",
+  "selection_type": "OrganismalFitness",
+  "dms_file": "TAT_HV1BR_Fernandes_2016.csv",
+  "msa_file": "TAT_HV1BR_full_theta0.99_04-29-2022_b09.a2m",
+  "structure_file": "TAT_HV1BR.pdb",
+  "wt_fasta": "TAT_HV1BR_Fernandes_2016_wt.fasta",
+  "wt_sequence": "MEPVDPRLEPWKHPGSQPKTACTNCYCKKCCFHCQVCFMTKALGISYGRKKRRQRRRAHQNSQTHQASLSKQPTSQSRGDPTGPKE",
+  "reported_seq_len": 86,
+  "reported_num_mutants": 1577
+}

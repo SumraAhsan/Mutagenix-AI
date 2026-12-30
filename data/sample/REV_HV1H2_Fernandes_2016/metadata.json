@@ -1,0 +1,20 @@
+{
+  "dms_id": "REV_HV1H2_Fernandes_2016",
+  "protein_name": "HIV-1 Rev Regulatory Protein (HXB2 strain)",
+  "virus_short": "HIV-1 Rev",
+  "uniprot_id": "REV_HV1H2",
+  "source": "ProteinGym v1.3 (OATML-Markslab)",
+  "source_url": "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/",
+  "license": "MIT (ProteinGym benchmark)",
+  "primary_author": "Fernandes",
+  "year": "2016",
+  "title": "Functional Segregation of Overlapping Genes in HIV",
+  "selection_type": "OrganismalFitness",
+  "dms_file": "REV_HV1H2_Fernandes_2016.csv",
+  "msa_file": "REV_HV1H2_full_theta0.99_04-29-2022_b09.a2m",
+  "structure_file": "REV_HV1H2.pdb",
+  "wt_fasta": "REV_HV1H2_Fernandes_2016_wt.fasta",
+  "wt_sequence": "MAGRSGDSDEELIRTVRLIKLLYQSNPPPNPEGTRQARRNRRRRWRERQRQIHSISERILSTYLGRSAEPVPLQLPPLERLTLDCNEDCGTSGTQGVGSPQILVESPTVLESGTKE",
+  "reported_seq_len": 116,
+  "reported_num_mutants": 2147
+}

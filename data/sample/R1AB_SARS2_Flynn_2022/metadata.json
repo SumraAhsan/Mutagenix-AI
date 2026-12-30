@@ -1,0 +1,20 @@
+{
+  "dms_id": "R1AB_SARS2_Flynn_2022",
+  "protein_name": "SARS-CoV-2 Main Protease (Mpro / 3CLpro)",
+  "virus_short": "SARS-CoV-2 Mpro",
+  "uniprot_id": "R1AB_SARS2",
+  "source": "ProteinGym v1.3 (OATML-Markslab)",
+  "source_url": "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/",
+  "license": "MIT (ProteinGym benchmark)",
+  "primary_author": "Flynn",
+  "year": "2022",
+  "title": "Comprehensive fitness landscape of SARS-CoV-2 Mpro reveals insights into viral resistance mechanisms",
+  "selection_type": "OrganismalFitness",
+  "dms_file": "R1AB_SARS2_Flynn_2022.csv",
+  "msa_file": "R1AB_SARS2_02-19-2022_b07.a2m.gz",
+  "structure_file": "R1AB_SARS2.pdb",
+  "wt_fasta": "R1AB_SARS2_Flynn_2022_wt.fasta",
+  "wt_sequence": "SGFRKMAFPSGKVEGCMVQVTCGTTTLNGLWLDDVVYCPRHVICTSEDMLNPNYEDLLIRKSNHNFLVQAGNVQLRVIGHSMQNCVLKLKVDTANPKTPKYKFVRIQPGQTFSVLACYNGSPSGVYQCAMRPNFTIKGSFLNGSCGSVGFNIDYDCVSFCYMHHMELPTGVHAGTDLEGNFYGPFVDRQTAQAAGTDTTITVNVLAWLYAAVINGDRWFLNRFTTTLNDFNLVAMKYNYEPLTQDHVDILGPLSAQTGIAVLDMCASLKELLQNGMNGRTILGSALLEDEFTPFDVVRQCSGVTFQ",
+  "reported_seq_len": 306,
+  "reported_num_mutants": 5725
+}

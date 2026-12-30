@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use Mutagenix AI in academic work, please cite this software alongside the AminoGrapes methodology paper and ProteinGym v1.3 benchmark."
+title: "Mutagenix AI: Intelligent Viral Protein Mutation Fitness Analysis & Ranking System"
+version: "1.2.0"
+date-released: 2026-12-29
+license: MIT
+repository-code: "https://github.com/SumraAhsan/Mutagenix-AI"
+authors:
+  - given-names: "Sumra"
+    family-names: "Ahsan"
+    affiliation: "Independent Academic Research Project"
+keywords:
+  - bioinformatics
+  - protein-fitness
+  - viral-proteins
+  - aminograpes
+  - evolutionary-scoring
+  - proteingym
+  - streamlit
+references:
+  - type: article
+    title: "Structure Weighted Evolutionary Scoring for Viral Protein Fitness Prediction"
+    authors:
+      - given-names: "Muhammad"
+        family-names: "Saad"
+        affiliation: "Afrium BioIntelligence Lab"
+    doi: "10.21203/rs.3.rs-11236060/v1"
+    notes: "Original AminoGrapes Model 01 research reference."
+  - type: article
+    title: "ProteinGym: Large-Scale Benchmarks for Protein Fitness Prediction and Design"
+    authors:
+      - given-names: "Pascal"
+        family-names: "Notin"
+      - given-names: "Debora S."
+        family-names: "Marks"
+    year: 2023
+    journal: "Advances in Neural Information Processing Systems (NeurIPS)"
